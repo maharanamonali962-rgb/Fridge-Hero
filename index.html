@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fridge Hero</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=Outfit:wght@400;500;600&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Outfit', sans-serif;
+      background: linear-gradient(135deg, #fdf6ec 0%, #fce8d8 50%, #fdf6ec 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .header {
+      text-align: center;
+    }
+
+    .icon {
+      width: 72px;
+      height: 72px;
+      background: #fde8d8;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      font-size: 2rem;
+    }
+
+    h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      color: #3b2a1a;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      margin-top: 0.75rem;
+      color: #8a6a52;
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    .card {
+      background: white;
+      border-radius: 1.5rem;
+      padding: 2rem;
+      width: 100%;
+      box-shadow: 0 4px 32px rgba(180, 100, 50, 0.1);
+    }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 560px) {
+      .inputs { grid-template-columns: 1fr; }
+    }
+
+    .input-group label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #5c3d2a;
+      margin-bottom: 0.5rem;
+    }
+
+    .badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #e8734a;
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1.5px solid #e8d5c4;
+      border-radius: 0.75rem;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      color: #3b2a1a;
+      background: #fffaf7;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: #e8734a;
+      box-shadow: 0 0 0 3px rgba(232, 115, 74, 0.15);
+    }
+
+    input[type="text"]::placeholder { color: #c4a892; }
+
+    .error-msg {
+      font-size: 0.8rem;
+      color: #c0392b;
+      margin-top: 0.35rem;
+      display: none;
+    }
+
+    button#cook-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 1rem;
+      background: #e8734a;
+      color: white;
+      border: none;
+      border-radius: 999px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 16px rgba(232, 115, 74, 0.35);
+    }
+
+    button#cook-btn:hover {
+      background: #d45f38;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(232, 115, 74, 0.45);
+    }
+
+    button#cook-btn:active { transform: translateY(0); }
+    button#cook-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+    /* Loading */
+    #loading {
+      display: none;
+      text-align: center;
+      padding: 2rem 0 1rem;
+      color: #8a6a52;
+      font-size: 0.95rem;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid #fde8d8;
+      border-top-color: #e8734a;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Error banner */
+    #error-banner {
+      display: none;
+      background: #fff0ee;
+      border: 1.5px solid #f5c6bc;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1rem;
+      color: #a93226;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+    }
+
+    /* Recipe card */
+    #recipe-card {
+      display: none;
+      margin-top: 1.5rem;
+      border-top: 1.5px solid #f0e0d0;
+      padding-top: 1.5rem;
+      animation: fadeInUp 0.5s ease both;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .dish-name {
+      font-family: 'Fraunces', serif;
+      font-size: 1.6rem;
+      color: #3b2a1a;
+      margin-bottom: 0.4rem;
+    }
+
+    .dish-desc {
+      color: #7a5a42;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #e8734a;
+      margin-bottom: 0.65rem;
+    }
+
+    .steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .steps li {
+      display: flex;
+      gap: 0.85rem;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      min-width: 28px;
+      height: 28px;
+      background: #fde8d8;
+      border-radius: 50%;
+      color: #e8734a;
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .steps li span {
+      color: #4a3322;
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+
+    .tip-box {
+      background: #fffbf0;
+      border: 1.5px solid #f5e6b0;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1rem;
+      font-size: 0.9rem;
+      color: #7a6a2a;
+    }
+
+    .tip-box strong { color: #5a4a1a; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="icon">&#127859;</div>
+    <h1>Fridge Hero</h1>
+    <p class="subtitle">Turn your random leftovers into a brilliant meal.<br>What's hiding in your fridge?</p>
+  </div>
+
+  <div class="card">
+    <div class="inputs">
+      <div class="input-group">
+        <label><span class="badge">1</span> Ingredient</label>
+        <input type="text" id="ing1" placeholder="e.g. Eggs" />
+        <div class="error-msg" id="err1">Please enter ingredient 1</div>
+      </div>
+      <div class="input-group">
+        <label><span class="badge">2</span> Ingredient</label>
+        <input type="text" id="ing2" placeholder="e.g. Tomatoes" />
+        <div class="error-msg" id="err2">Please enter ingredient 2</div>
+      </div>
+      <div class="input-group">
+        <label><span class="badge">3</span> Ingredient</label>
+        <input type="text" id="ing3" placeholder="e.g. Feta cheese" />
+        <div class="error-msg" id="err3">Please enter ingredient 3</div>
+      </div>
+    </div>
+
+    <button id="cook-btn" onclick="cookMagic()">
+      &#10024; Cook Magic
+    </button>
+
+    <div id="loading">
+      <div class="spinner"></div>
+      Cooking something magical...
+    </div>
+
+    <div id="error-banner"></div>
+
+    <div id="recipe-card">
+      <div class="dish-name" id="dish-name"></div>
+      <div class="dish-desc" id="dish-desc"></div>
+      <div class="section-label">3-Step Recipe</div>
+      <ol class="steps" id="steps-list"></ol>
+      <div class="section-label">Serving Tip</div>
+      <div class="tip-box" id="serving-tip"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // !! Replace with your Gemini API key !!
+  const API_KEY = "AQ.Ab8RN6JWSuTatCX5Qo1gYMYIGRqZTzoUGSCc9dMrliiSKpsb2g";
+  const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${API_KEY}`;
+
+  async function cookMagic() {
+    const i1 = document.getElementById("ing1").value.trim();
+    const i2 = document.getElementById("ing2").value.trim();
+    const i3 = document.getElementById("ing3").value.trim();
+
+    // Validate
+    let valid = true;
+    [["err1", i1], ["err2", i2], ["err3", i3]].forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      el.style.display = val ? "none" : "block";
+      if (!val) valid = false;
+    });
+    if (!valid) return;
+
+    // UI state: loading
+    const btn = document.getElementById("cook-btn");
+    btn.disabled = true;
+    document.getElementById("loading").style.display = "block";
+    document.getElementById("recipe-card").style.display = "none";
+    document.getElementById("error-banner").style.display = "none";
+
+    const prompt = `You are a creative chef assistant.
+
+The user has these 3 ingredients:
+1. ${i1}
+2. ${i2}
+3. ${i3}
+
+Create a fun dish using only or mainly these ingredients.
+
+Return ONLY valid JSON in exactly this format (no markdown, no extra text):
+{
+  "dishName": "A creative dish name",
+  "description": "A short 1-2 sentence description",
+  "steps": ["Step 1", "Step 2", "Step 3"],
+  "servingTip": "A helpful serving or plating suggestion"
+}`;
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { maxOutputTokens: 1024 }
+        })
+      });
+
+      if (!res.ok) throw new Error(`API error: ${res.status}`);
+
+      const data = await res.json();
+      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+      const match = raw.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error("Could not parse AI response.");
+
+      const recipe = JSON.parse(match[0]);
+
+      // Populate card
+      document.getElementById("dish-name").textContent = recipe.dishName;
+      document.getElementById("dish-desc").textContent = recipe.description;
+
+      const stepsList = document.getElementById("steps-list");
+      stepsList.innerHTML = "";
+      recipe.steps.slice(0, 3).forEach((step, i) => {
+        stepsList.innerHTML += `
+          <li>
+            <span class="step-num">${i + 1}</span>
+            <span>${step}</span>
+          </li>`;
+      });
+
+      document.getElementById("serving-tip").textContent = recipe.servingTip;
+      document.getElementById("recipe-card").style.display = "block";
+
+    } catch (err) {
+      const banner = document.getElementById("error-banner");
+      banner.textContent = "Something went wrong: " + err.message;
+      banner.style.display = "block";
+    } finally {
+      btn.disabled = false;
+      document.getElementById("loading").style.display = "none";
+    }
+  }
+</script>
+
+</body>
+</html>
